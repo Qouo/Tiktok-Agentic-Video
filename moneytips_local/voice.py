@@ -10,6 +10,22 @@ import wave
 from setup_gpu import MODELS, ROOT
 
 
+def pico_speech(scenes, tmp):
+    """Render each scene with the installed offline British English Pico voice."""
+    model = MODELS / "pico"
+    executable = model / "pico_say.exe"
+    if not executable.is_file():
+        raise RuntimeError("Run setup_pico.py from an x64 Visual Studio developer shell.")
+    for index, scene in enumerate(scenes):
+        result = subprocess.run([str(executable), "en-GB_ta.bin", "en-GB_kh0_sg.bin"],
+                                input=scene["speech"].encode("utf8"), stdout=subprocess.PIPE,
+                                check=True, cwd=model)
+        with wave.open(str(tmp / f"{index}.wav"), "wb") as out:
+            out.setparams((1, 2, 16000, 0, "NONE", "NONE"))
+            out.writeframes(result.stdout)
+    return {"engine": "SVOX Pico", "provider": "CPU", "voice": "en-GB"}
+
+
 def gpu_engine(profile_dir):
     import importlib
     sys.path.insert(0, str(ROOT / ".directml"))

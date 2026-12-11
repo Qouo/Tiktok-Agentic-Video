@@ -67,7 +67,7 @@
       "figure": "$1.80",
       "detail": "12 miles  ÷  24 mpg  ×  $3.60",
       "art": "gauge",
-      "speech": "Say your car gets twenty four miles per gallon. The extra drive burns half a gallon. Value that fuel at the nearby price, and the trip costs one dollar and eighty cents.",
+      "speech": "One gallon gets this car twenty-four miles. Driving twelve extra miles burns half a gallon. At the nearby price, that fuel costs one dollar and eighty cents.",
       "listen_for": [
         [
           "twenty four"

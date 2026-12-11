@@ -15,6 +15,8 @@ The pilot asks whether to make a special trip for cheaper gas. A successful expo
 
 The explicit `--windows-preview` option creates a private engineering preview with the built in desktop voice. Preview files are marked in the filename, output directory and report. The GPU render uses Kokoro's George voice at 1.10 speed.
 
+For a smaller offline voice, use SVOX Pico in British English. On a fresh PC, run `python setup_pico.py` once from an x64 Visual Studio Native Tools Command Prompt with Git installed. This compiles the pinned Apache licensed engine into the project and installs its two English voice files. An existing source checkout can be supplied with `--source-dir`. With the same FFmpeg and local Whisper installation, render with `python studio.py render --pico --episode parking_pass.json`. This mode runs narration on the CPU and writes reviewed videos to `out/<episode>/pico`.
+
 FFmpeg tests NVIDIA hardware video encoding at full resolution. It uses NVENC when the test succeeds and the software H.264 encoder on machines without that capability. The audio report records the video encoder and speech engine separately.
 
 ## Research and scripts

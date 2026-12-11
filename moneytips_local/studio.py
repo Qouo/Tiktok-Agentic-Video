@@ -10,7 +10,7 @@ import tempfile
 from graphics import subtitles
 from review import audit, captions, recognize
 from setup_gpu import ROOT, hash_file
-from voice import gpu_speech, windows_preview, join_audio
+from voice import gpu_speech, windows_preview, pico_speech, join_audio
 
 
 def encoder():
@@ -23,18 +23,22 @@ def encoder():
         "-c:v", "libx264", "-threads", "4", "-preset", "veryfast", "-crf", "20"]
 
 
-def render(source, preview):
+def render(source, preview=False, pico=False):
+    if preview and pico:
+        raise ValueError("Select one narration source.")
+    source_hash = hash_file(source)
     episode = json.loads(source.read_text("utf-8-sig"))
     if not re.fullmatch("[a-z0-9_]{1,64}", episode["id"]):
         raise ValueError("Invalid episode ID.")
     scenes = episode["scenes"]
-    mode = "windows_preview" if preview else "gpu"
+    mode = "pico" if pico else ("windows_preview" if preview else "gpu")
     dest = ROOT / "out" / episode["id"] / mode
     dest.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest) as tmp_name:
         tmp = Path(tmp_name)
         print("Generating local narration.", flush=True)
-        info = (windows_preview if preview else gpu_speech)(scenes, tmp)
+        narrator = {"windows_preview": windows_preview, "pico": pico_speech, "gpu": gpu_speech}[mode]
+        info = narrator(scenes, tmp)
         starts, duration = join_audio(scenes, tmp)
         print("Aligning captions with the local recording.", flush=True)
         transcript = recognize(tmp / "voice.wav")
@@ -56,7 +60,7 @@ def render(source, preview):
         print("Checking both channels and transcribing the finished MP4.", flush=True)
         report = audit(tmp / filename, episode, starts, duration)
         report.update(voice=info, video_encoder=codec[1], account="@moneytips182", published=False,
-                      sha256=hash_file(tmp / filename), source_sha256=hash_file(source))
+                      sha256=hash_file(tmp / filename), source_sha256=source_hash)
         if not report["pass"]:
             issue = dest / ("review_failed_" + report["sha256"][:16] + ".json")
             issue.write_text(json.dumps(report, indent=2), encoding="utf8")
@@ -82,14 +86,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["probe", "render"])
     parser.add_argument("--episode", type=Path, default=ROOT / "gas_detour.json")
-    parser.add_argument("--windows-preview", action="store_true", help="Use the built in local voice for a preview.")
+    voices = parser.add_mutually_exclusive_group()
+    voices.add_argument("--windows-preview", action="store_true", help="Use the built in local voice for a preview.")
+    voices.add_argument("--pico", action="store_true", help="Use the installed local SVOX Pico voice on the CPU.")
     args = parser.parse_args()
     if args.action == "probe":
         with tempfile.TemporaryDirectory() as tmp:
-            print(json.dumps(gpu_speech([{"speech": "Would you drive twelve extra miles for cheaper gas?"}],
-                                        Path(tmp)), indent=2))
+            narrator = pico_speech if args.pico else (windows_preview if args.windows_preview else gpu_speech)
+            print(json.dumps(narrator([{"speech": "Would you drive twelve extra miles for cheaper gas?"}],
+                                      Path(tmp)), indent=2))
     else:
-        render(args.episode, args.windows_preview)
+        render(args.episode, args.windows_preview, args.pico)
 
 
 if __name__ == "__main__":
