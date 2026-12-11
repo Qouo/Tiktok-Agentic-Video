@@ -1,16 +1,16 @@
 # Money Tips on your PC
 
-The production narrator for @moneytips182 is ElevenLabs George, voice ID JBFqnCBsd6RMkjVDRZzb. This is the voice from *Six days at the rental counter*. New takes use Multilingual v2. Rendering, captions and audio review run locally.
+Money Tips uses Kokoro for local speech. British George (`bm_george`) is the default narrator at normal speed. American Heart (`af_heart`) is the alternate. Both run on your hardware with zero TTS fees. The Tess rental counter episode used a separate ElevenLabs voice.
 
 ## Production
 
-Open **Start_Money_Tips.cmd** on the production PC, or use python studio.py render --episode parking_pass.json. Python 3.10, FFmpeg, FFprobe, faster-whisper and its cached English base model are required. For a fresh installation use python -m pip install faster-whisper==1.2.1 and download the Systran/faster-whisper-base.en model to the local Hugging Face cache.
+Open [the voice audition](voice_audition.html) locally in Chrome or Edge. The reference clips play immediately with an internet connection. The custom read downloads Kokoro once and synthesizes both takes on the device. Each take can be downloaded as a WAV.
 
-The renderer reuses an existing take for the same script and voice. For a new take, set ELEVENLABS_API_KEY in the process environment. Recording checks your existing subscription, included balance and overage setting before submitting the script once. The workflow requires commercial voice rights and zero additional charges. It stops if those conditions cannot be established. It does not change your plan. A reviewed export appears under out/<episode>/george.
+For video production on the Windows PC, open **Start_Money_Tips.cmd**. It installs the pinned Kokoro packages, validates the model hashes, checks for GPU inference, records the two audition WAVs, then renders the gas episode locally. Exports appear under `out/<episode>/kokoro`. Python 3.10, FFmpeg and FFprobe are required. Subsequent runs use the downloaded speech and transcription models.
 
-To reuse an existing studio recording, pass --recording path/to/narration.json with its companion WAV in the same directory. The importer verifies the George voice ID, every script line and the total recorded duration before rendering. An interrupted request leaves a lock in out/<episode>/takes. Check ElevenLabs history and recover an existing recording before clearing a stale lock.
+After installation, use `.\.venv\Scripts\python.exe studio.py audition` to compare voices reading the same opening. Use `.\.venv\Scripts\python.exe studio.py render --episode parking_pass.json --voice af_heart` to render a full alternate take.
 
-For an explicitly local comparison, run python setup_gpu.py and then python studio.py render --kokoro. Kokoro's George is a separate voice. The --windows-preview mode also remains available for private checks.
+To reuse an existing ElevenLabs George recording, pass `--recording path/to/narration.json` with its companion WAV. This imports audio already on disk. The `--windows-preview` mode is for private engineering checks.
 
 FFmpeg tests NVIDIA hardware video encoding at full resolution. It uses NVENC when the test succeeds and the software H.264 encoder on machines without that capability. The audio report records the video encoder and speech engine separately.
 
@@ -32,7 +32,7 @@ For another story, copy the parking brief. Give it a unique ID, write the checke
 
 The editor aligns the captions to the recorded speech. After encoding, the reviewer transcribes the final MP4 with local Whisper, checks each scene against the script, verifies required phrases when supplied, measures each stereo channel and checks the start and end of speech. Each passing review includes the MP4 hash. Listen to the opening, the numeric reveal and the follow request before publishing. Automatic speech recognition cannot judge whether a voice sounds natural.
 
-Use the reviewed George MP4 and its caption with @moneytips182 in TikTok Studio or the connected Metricool planner. Enable the AI content label. Check playback after upload. Rendering creates a private local bundle. A public post exists only after the platform returns a post ID.
+Use the reviewed MP4 and its caption with @moneytips182 in TikTok Studio or the connected Metricool planner. Enable the AI content label. Check playback after upload. Rendering creates a private local bundle. A public post exists only after the platform returns a post ID.
 
 For the first growth test, compare the gas detour and parking pass questions. Record views, new followers attributed to the post when available, completion and average watch time after 24 and 72 hours. Calculate followers per 1,000 views only when both inputs are available. Low counts are directional. Use what viewers watch and follow to decide the next topic.
 

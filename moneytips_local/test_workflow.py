@@ -10,7 +10,6 @@ from unittest.mock import patch
 
 import fork_project
 from review import audit, spoken
-from record_george import included_credits
 from voice import GEORGE_ID, george_recording
 
 
@@ -24,12 +23,16 @@ class MoneyTipsWorkflow(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     george_recording(scenes, Path(tmp), meta)
 
-    def test_recording_uses_only_included_commercial_credits(self):
-        plan = dict(tier="starter", character_limit=100, character_count=70, max_credit_limit_extension=0)
-        included_credits(plan, "A short take.")
-        for overrides in ({"tier": "free"}, {"character_count": 100}, {"max_credit_limit_extension": "unlimited"}):
-            with self.assertRaises(RuntimeError):
-                included_credits(dict(plan, **overrides), "A short take.")
+    def test_default_production_requests_the_local_british_voice(self):
+        import studio
+        with tempfile.TemporaryDirectory() as tmp:
+            brief = Path(tmp) / "example.json"
+            brief.write_text(json.dumps({"id": "example", "scenes": [{"speech": "Hello."}]}))
+            with patch.object(studio, "ROOT", Path(tmp)), patch.object(studio, "gpu_speech",
+                      side_effect=RuntimeError("neural voice requested")) as synth:
+                with self.assertRaisesRegex(RuntimeError, "neural voice requested"):
+                    studio.render(brief)
+            self.assertEqual(synth.call_args.kwargs["voice"], "bm_george")
 
     def test_silent_picture_export_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

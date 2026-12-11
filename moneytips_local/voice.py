@@ -11,6 +11,7 @@ import wave
 from setup_gpu import MODELS, ROOT
 
 GEORGE_ID = "JBFqnCBsd6RMkjVDRZzb"
+NEURAL_VOICES = {"bm_george": "en-gb", "af_heart": "en-us"}
 
 
 def george_recording(scenes, tmp, timing_file):
@@ -64,26 +65,27 @@ def pico_speech(scenes, tmp):
     return {"engine": "SVOX Pico", "provider": "CPU", "voice": "en-GB"}
 
 
-def gpu_engine(profile_dir):
+def neural_engine(profile_dir, prefer_gpu):
     import importlib
-    sys.path.insert(0, str(ROOT / ".directml"))
+    runtime_path = str(ROOT / ".directml")
+    if runtime_path not in sys.path:
+        sys.path.insert(0, runtime_path)
     try:
         rt = importlib.import_module("onnxruntime")
         from kokoro_onnx import Kokoro
     except ImportError as error:
         raise RuntimeError("Local GPU speech dependencies are missing. Run Start_Money_Tips.cmd.") from error
 
-    if "DmlExecutionProvider" not in rt.get_available_providers():
-        raise RuntimeError("DirectML runtime is unavailable. Run Start_Money_Tips.cmd.")
+    use_gpu = prefer_gpu and "DmlExecutionProvider" in rt.get_available_providers()
     options = rt.SessionOptions()
     options.execution_mode = rt.ExecutionMode.ORT_SEQUENTIAL
     options.enable_mem_pattern = False
-    options.enable_profiling = True
+    options.enable_profiling = use_gpu
     options.profile_file_prefix = str(profile_dir / "gpu_profile")
-    session = rt.InferenceSession(str(MODELS / "kokoro-v1.0.onnx"), options,
-                                  providers=["DmlExecutionProvider", "CPUExecutionProvider"])
+    providers = ["DmlExecutionProvider", "CPUExecutionProvider"] if use_gpu else ["CPUExecutionProvider"]
+    session = rt.InferenceSession(str(MODELS / "kokoro-v1.0.onnx"), options, providers=providers)
     session.disable_fallback()
-    return Kokoro.from_session(session, str(MODELS / "voices-v1.0.bin")), session
+    return Kokoro.from_session(session, str(MODELS / "voices-v1.0.bin")), session, use_gpu
 
 
 def pcm_file(path, samples, rate):
@@ -97,19 +99,24 @@ def pcm_file(path, samples, rate):
         handle.writeframes(audio.tobytes())
 
 
-def gpu_speech(scenes, tmp):
-    engine, session = gpu_engine(tmp)
-    for index, scene in enumerate(scenes):
-        audio, rate = engine.create(scene["speech"], voice="bm_george", lang="en-gb", speed=1.10)
-        pcm_file(tmp / f"{index}.wav", audio, rate)
-        if index == 0:
-            events = json.loads(Path(session.end_profiling()).read_text("utf8"))
-            nodes = sum(event.get("args", {}).get("provider") == "DmlExecutionProvider"
-                        for event in events)
-            if not nodes:
-                raise RuntimeError("No GPU kernel events measured. The GPU take was stopped.")
-    return {"engine": "Kokoro", "voice": "bm_george", "provider": "DirectML",
-            "gpu_kernel_events_first_scene": nodes}
+def gpu_speech(scenes, tmp, *, voice="bm_george"):
+    language = NEURAL_VOICES[voice]
+    for prefer_gpu in (True, False):
+        try:
+            engine, session, use_gpu = neural_engine(tmp, prefer_gpu)
+            nodes = 0
+            for index, scene in enumerate(scenes):
+                audio, rate = engine.create(scene["speech"], voice=voice, lang=language, speed=1.0)
+                pcm_file(tmp / f"{index}.wav", audio, rate)
+                if use_gpu and index == 0:
+                    events = json.loads(Path(session.end_profiling()).read_text("utf8"))
+                    nodes = sum(e.get("args", {}).get("provider") == "DmlExecutionProvider" for e in events)
+            return {"engine": "Kokoro", "voice": voice, "provider": "DirectML" if nodes else "CPU",
+                    "speed": 1.0, "gpu_kernel_events_first_scene": nodes}
+        except Exception as error:
+            if not prefer_gpu or not type(error).__module__.startswith("onnxruntime"):
+                raise
+            print("GPU inference failed. Retrying with the same Kokoro voice on the CPU.", flush=True)
 
 
 def windows_preview(scenes, tmp):

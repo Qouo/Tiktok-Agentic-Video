@@ -8,10 +8,9 @@ import subprocess
 import tempfile
 
 from graphics import subtitles
-from record_george import record, take_path
 from review import audit, captions, recognize
 from setup_gpu import ROOT, hash_file
-from voice import george_recording, gpu_speech, windows_preview, join_audio
+from voice import NEURAL_VOICES, george_recording, gpu_speech, windows_preview, join_audio
 
 
 def encoder():
@@ -24,24 +23,25 @@ def encoder():
         "-c:v", "libx264", "-threads", "4", "-preset", "veryfast", "-crf", "20"]
 
 
-def render(source, preview=False, *, kokoro=False, recording=None):
-    if sum([preview, kokoro, recording is not None]) > 1:
+def render(source, preview=False, *, voice=None, recording=None):
+    if sum([preview, voice is not None, recording is not None]) > 1:
         raise ValueError("Select one narration source.")
     source_hash = hash_file(source)
     episode = json.loads(source.read_text("utf-8-sig"))
     if not re.fullmatch("[a-z0-9_]{1,64}", episode["id"]):
         raise ValueError("Invalid episode ID.")
     scenes = episode["scenes"]
-    mode = "windows_preview" if preview else ("gpu" if kokoro else "george")
+    mode = "windows_preview" if preview else ("george" if recording else "kokoro")
     dest = ROOT / "out" / episode["id"] / mode
     dest.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest) as tmp_name:
         tmp = Path(tmp_name)
-        if mode == "george":
-            take = recording or record(episode)
-            info = george_recording(scenes, tmp, take)
+        if recording:
+            info = george_recording(scenes, tmp, recording)
+        elif preview:
+            info = windows_preview(scenes, tmp)
         else:
-            info = (windows_preview if preview else gpu_speech)(scenes, tmp)
+            info = gpu_speech(scenes, tmp, voice=voice or "bm_george")
         starts, duration = join_audio(scenes, tmp)
         print("Aligning captions with the local recording.", flush=True)
         transcript = recognize(tmp / "voice.wav")
@@ -87,25 +87,39 @@ def render(source, preview=False, *, kokoro=False, recording=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["probe", "render"])
+    parser.add_argument("action", choices=["probe", "render", "audition"])
     parser.add_argument("--episode", type=Path, default=ROOT / "gas_detour.json")
     voices = parser.add_mutually_exclusive_group()
     voices.add_argument("--windows-preview", action="store_true", help="Use the built in local voice for a preview.")
-    voices.add_argument("--kokoro", action="store_true", help="Explicitly select the local Kokoro model.")
+    voices.add_argument("--voice", choices=NEURAL_VOICES, help="Select a local Kokoro voice. Default: bm_george.")
     voices.add_argument("--recording", type=Path, help="Timing JSON and companion WAV for an ElevenLabs George take.")
     args = parser.parse_args()
-    if args.action == "probe":
+    if args.action == "audition":
+        if args.recording or args.windows_preview or args.voice:
+            parser.error("The audition compares both local Kokoro voices.")
+        episode = json.loads(args.episode.read_text("utf-8-sig"))
+        scene = episode["scenes"][0]
+        dest = ROOT / "out" / "voice_audition"
+        dest.mkdir(parents=True, exist_ok=True)
+        for voice in NEURAL_VOICES:
+            with tempfile.TemporaryDirectory(dir=dest) as tmp:
+                info = gpu_speech([scene], Path(tmp), voice=voice)
+                sample = dest / f"{voice}.wav"
+                (Path(tmp) / "0.wav").replace(sample)
+                print(f"{sample} ({info['provider']})", flush=True)
+    elif args.action == "probe":
         with tempfile.TemporaryDirectory() as tmp:
-            if args.kokoro or args.windows_preview:
-                narrator = gpu_speech if args.kokoro else windows_preview
-                info = narrator([{"speech": "Would you drive twelve extra miles for cheaper gas?"}], Path(tmp))
-            else:
+            if args.recording:
                 episode = json.loads(args.episode.read_text("utf-8-sig"))
-                take = args.recording or take_path(episode)
-                info = george_recording(episode["scenes"], Path(tmp), take)
+                info = george_recording(episode["scenes"], Path(tmp), args.recording)
+            elif args.windows_preview:
+                info = windows_preview([{"speech": "Would you drive twelve extra miles for cheaper gas?"}], Path(tmp))
+            else:
+                info = gpu_speech([{"speech": "Would you drive twelve extra miles for cheaper gas?"}],
+                                  Path(tmp), voice=args.voice or "bm_george")
             print(json.dumps(info, indent=2))
     else:
-        render(args.episode, args.windows_preview, kokoro=args.kokoro, recording=args.recording)
+        render(args.episode, args.windows_preview, voice=args.voice, recording=args.recording)
 
 
 if __name__ == "__main__":

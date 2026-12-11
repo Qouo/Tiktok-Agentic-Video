@@ -67,7 +67,7 @@ def setup():
     cached = subprocess.run([str(PYTHON), "-c", snapshot.format(local=True)], capture_output=True)
     if cached.returncode:
         subprocess.run([str(PYTHON), "-c", snapshot.format(local=False)], check=True)
-    subprocess.run([str(PYTHON), str(ROOT / "studio.py"), "probe", "--kokoro"], check=True)
+    subprocess.run([str(PYTHON), str(ROOT / "studio.py"), "probe"], check=True)
 
 
 if __name__ == "__main__":
