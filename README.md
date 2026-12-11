@@ -1,3 +1,7 @@
+## Money Tips local edition
+
+Start with [the Money Tips workflow](moneytips_local/README.md) for local production with zero API charges.
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/vanszs/tiktok-viral-factory/main/docs/banner.png" alt="TikTok Viral Factory" width="800">
 </p>

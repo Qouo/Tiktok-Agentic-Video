@@ -1,0 +1,17 @@
+{
+  "observed": "2026-12-11",
+  "account": "@moneytips182",
+  "goal_followers": 10000,
+  "account_snapshot": {"followers": 14, "as_of": "2026-12-09", "source": "Metricool TikTok evolution"},
+  "examples": [
+    {"creator":"Money Tips","platform":"TikTok","title":"Monthly versus annual streaming bill","url":"https://www.tiktok.com/@moneytips182/video/7716697425410297118","views":311,"likes":13,"mechanic":"Ask the viewer to pick one of two prices, then change one assumption."},
+    {"creator":"Money Tips","platform":"TikTok","title":"Two grocery box sizes","url":"https://www.tiktok.com/@moneytips182/video/7716697152411536671","views":246,"likes":11,"mechanic":"Reveal the second measurement after the viewer commits."},
+    {"creator":"Money Tips","platform":"TikTok","title":"Negative equity at the dealer","url":"https://www.tiktok.com/@moneytips182/video/7716777305082694925","views":213,"likes":8,"mechanic":"Trace the amount across two sides of a receipt."},
+    {"creator":"Humphrey Yang","platform":"TikTok case study","title":"Representing money with rice","url":"https://fortune.com/2020/03/21/tik-tok-influencers-personal-finance-advice/","mechanic":"Give one physical unit a consistent meaning and show the scale changing. Historical example across two posts."},
+    {"creator":"Vivian Tu","platform":"Creator interview","title":"Answering money questions people ask their friends","url":"https://www.theleap.co/blog/vivian-tu-your-rich-bff-interview/","mechanic":"Frame an educational explanation as an answer to a specific everyday question."}
+  ],
+  "feeds": {
+    "Humphrey Yang":"UCFBpVaKCC0ajGps1vf0AgBg",
+    "Your Rich BFF":"UCgbXT2QuTj4SYxaWCs3vuAw"
+  }
+}

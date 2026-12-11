@@ -1,0 +1,137 @@
+{
+  "id": "parking_pass",
+  "subject": "PARKING MATH",
+  "series": "Receipt Check",
+  "title": "Would you buy a $72 parking pass for two office days a week?",
+  "caption": "A $72 pass or $8 per visit? At eight visits you spend $64. At nine you tie. At ten the pass saves $8. Count the actual days on your calendar. Fictional prices for the same lot with no extra fees. AI generated narration and original animation. #Parking #WorkBudget #MoneyTips",
+  "scenes": [
+    {
+      "art": "compare",
+      "label": "THE DECISION",
+      "title": "Buy the monthly pass?",
+      "figure": "$72  /  $8",
+      "detail": "Monthly pass  /  Single visit",
+      "items": [
+        {
+          "label": "ONE PASS      $72",
+          "share": 1
+        },
+        {
+          "label": "ONE VISIT      $8",
+          "share": 0.111
+        }
+      ],
+      "speech": "Would you pay seventy two dollars for a parking pass if you only drove to the office twice a week?",
+      "listen_for": [
+        [
+          "seventy two dollars"
+        ]
+      ]
+    },
+    {
+      "art": "compare",
+      "label": "THE CALENDAR",
+      "title": "Start with eight visits",
+      "figure": "$64",
+      "detail": "8 visits  ×  $8 per visit",
+      "items": [
+        {
+          "label": "DAY TICKETS   $64",
+          "share": 0.8
+        },
+        {
+          "label": "MONTHLY PASS  $72",
+          "share": 0.9
+        }
+      ],
+      "speech": "Say you actually count eight office days this month. The same lot charges eight dollars per visit. Eight visits cost sixty four dollars. The pass costs eight dollars more.",
+      "listen_for": [
+        [
+          "eight visits"
+        ],
+        [
+          "sixty four dollars"
+        ]
+      ]
+    },
+    {
+      "art": "compare",
+      "label": "THE TIE",
+      "title": "One extra day",
+      "figure": "$72 each",
+      "detail": "9 visits  ×  $8  =  $72",
+      "items": [
+        {
+          "label": "DAY TICKETS   $72",
+          "share": 0.9
+        },
+        {
+          "label": "MONTHLY PASS  $72",
+          "share": 0.9
+        }
+      ],
+      "speech": "Then a workshop lands on a ninth day. Nine visits bring your daily tickets to seventy two dollars. That's the tie. You could buy either option and spend exactly the same amount.",
+      "listen_for": [
+        [
+          "nine visits"
+        ],
+        [
+          "seventy two dollars"
+        ]
+      ]
+    },
+    {
+      "art": "compare",
+      "label": "THE PAYOFF",
+      "title": "The tenth visit counts",
+      "figure": "$8 saved",
+      "detail": "$80 in tickets  −  $72 pass",
+      "items": [
+        {
+          "label": "DAY TICKETS   $80",
+          "share": 1
+        },
+        {
+          "label": "MONTHLY PASS  $72",
+          "share": 0.9
+        }
+      ],
+      "speech": "Add a tenth visit. Your tickets now cost eighty dollars and the pass still costs seventy two. That's the first visit where buying the pass actually saves you money.",
+      "listen_for": [
+        [
+          "eighty dollars"
+        ],
+        [
+          "seventy two"
+        ],
+        [
+          "tenth visit",
+          "ten visits"
+        ]
+      ]
+    },
+    {
+      "art": "compare",
+      "label": "YOUR TURN",
+      "title": "Count your actual days",
+      "figure": "9 to tie",
+      "detail": "Same parking lot. Same access. No fees.",
+      "items": [
+        {
+          "label": "EIGHT VISITS  $64",
+          "share": 0.8
+        },
+        {
+          "label": "TEN VISITS    $80",
+          "share": 1
+        }
+      ],
+      "speech": "Before you buy, pull up your calendar. Count the days you expect to park, including vacation and work trips that keep the car at home. Follow for the next receipt check.",
+      "listen_for": [
+        [
+          "follow"
+        ]
+      ]
+    }
+  ]
+}

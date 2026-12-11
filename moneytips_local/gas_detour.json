@@ -1,0 +1,151 @@
+{
+  "id": "gas_detour",
+  "title": "Would you drive twelve extra miles for cheaper gas?",
+  "series": "Receipt Check",
+  "caption": "Gas is 20 cents cheaper across town. Would you drive 12 extra miles for it? At 10 gallons, our example saves just 20 cents after fuel. At 16 gallons, it saves $1.40. What is the price gap near you? Illustrative prices and mileage. AI generated narration and original animation. #GasPrices #CarBudget #MoneyTips",
+  "research": "A binary choice before the arithmetic follows the format of the account's monthly versus annual video. Each new number moves a receipt or changes a fuel gauge. The scenario, script and graphics are original.",
+  "scenes": [
+    {
+      "label": "THE DECISION",
+      "title": "Which station?",
+      "figure": "$3.60  /  $3.40",
+      "detail": "Near home                      Across town",
+      "art": "route",
+      "speech": "Gas is twenty cents cheaper across town. Would you drive twelve extra miles for it? Pick a station before you see the receipt.",
+      "listen_for": [
+        [
+          "twenty cents"
+        ],
+        [
+          "twelve"
+        ]
+      ]
+    },
+    {
+      "label": "THE FILL UP",
+      "title": "Ten gallons today",
+      "figure": "$2.00",
+      "detail": "10 gallons  ×  20¢ less per gallon",
+      "art": "pump",
+      "speech": "You need ten gallons. The station near home charges three dollars and sixty cents. Across town it's three dollars and forty cents. On ten gallons, the cheaper pump saves two dollars.",
+      "listen_for": [
+        [
+          "ten gallons"
+        ],
+        [
+          "three dollars and sixty cents",
+          "three sixty"
+        ],
+        [
+          "three dollars and forty cents",
+          "three forty"
+        ],
+        [
+          "two dollars"
+        ]
+      ]
+    },
+    {
+      "label": "THE ROUND TRIP",
+      "title": "Count the extra miles",
+      "figure": "12 miles",
+      "detail": "Six extra miles there. Six back.",
+      "art": "route",
+      "speech": "Now look at the drive. Six extra miles there and six back. That's twelve miles you would never have driven if you stopped near home.",
+      "listen_for": [
+        [
+          "six"
+        ],
+        [
+          "twelve"
+        ]
+      ]
+    },
+    {
+      "label": "THE FUEL USED",
+      "title": "Half a gallon goes back",
+      "figure": "$1.80",
+      "detail": "12 miles  ÷  24 mpg  ×  $3.60",
+      "art": "gauge",
+      "speech": "Say your car gets twenty four miles per gallon. The extra drive burns half a gallon. Value that fuel at the nearby price, and the trip costs one dollar and eighty cents.",
+      "listen_for": [
+        [
+          "twenty four"
+        ],
+        [
+          "half a gallon"
+        ],
+        [
+          "one dollar and eighty cents",
+          "a dollar eighty",
+          "one eighty"
+        ]
+      ]
+    },
+    {
+      "label": "THE RECEIPT",
+      "title": "What did you keep?",
+      "figure": "20¢",
+      "detail": "$2.00 saved  −  $1.80 spent",
+      "art": "receipt",
+      "speech": "Two dollars off at the pump, minus one dollar and eighty cents for the drive. You kept twenty cents. That's before you count your time or wear on the car.",
+      "listen_for": [
+        [
+          "two dollars"
+        ],
+        [
+          "one dollar and eighty cents",
+          "a dollar eighty",
+          "one eighty"
+        ],
+        [
+          "twenty cents"
+        ]
+      ]
+    },
+    {
+      "label": "CHANGE ONE THING",
+      "title": "A bigger fill changes it",
+      "figure": "$1.40",
+      "detail": "16 gallons  ×  20¢  −  $1.80",
+      "art": "pump",
+      "speech": "What if you bought sixteen gallons on the same trip? The pump savings jump to three dollars and twenty cents. After the drive, you keep one dollar and forty cents.",
+      "listen_for": [
+        [
+          "sixteen gallons"
+        ],
+        [
+          "three dollars and twenty cents",
+          "three dollars twenty",
+          "three twenty"
+        ],
+        [
+          "one dollar and forty cents",
+          "a dollar forty",
+          "one forty"
+        ]
+      ]
+    },
+    {
+      "label": "YOUR TURN",
+      "title": "Already passing by?",
+      "figure": "$2.00",
+      "detail": "10 gallons. Zero extra miles.",
+      "art": "route",
+      "speech": "And if you're already passing the cheap station, those extra miles disappear. On ten gallons you keep the whole two bucks. Follow for the next receipt check.",
+      "listen_for": [
+        [
+          "ten gallons"
+        ],
+        [
+          "two bucks",
+          "two dollars"
+        ],
+        [
+          "follow"
+        ]
+      ]
+    }
+  ],
+  "subject": "GAS MATH"
+}
