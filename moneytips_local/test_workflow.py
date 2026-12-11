@@ -10,9 +10,27 @@ from unittest.mock import patch
 
 import fork_project
 from review import audit, spoken
+from record_george import included_credits
+from voice import GEORGE_ID, george_recording
 
 
 class MoneyTipsWorkflow(unittest.TestCase):
+    def test_george_import_refuses_a_different_voice_or_script(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            meta = Path(tmp) / "narration.json"
+            scenes = [{"speech": "Hello."}]
+            for voice, lines in [("pico", ["Hello."]), (GEORGE_ID, ["Another episode."])]:
+                meta.write_text(json.dumps({"source": {"voice_id": voice, "lines": lines}}))
+                with self.assertRaises(ValueError):
+                    george_recording(scenes, Path(tmp), meta)
+
+    def test_recording_uses_only_included_commercial_credits(self):
+        plan = dict(tier="starter", character_limit=100, character_count=70, max_credit_limit_extension=0)
+        included_credits(plan, "A short take.")
+        for overrides in ({"tier": "free"}, {"character_count": 100}, {"max_credit_limit_extension": "unlimited"}):
+            with self.assertRaises(RuntimeError):
+                included_credits(dict(plan, **overrides), "A short take.")
+
     def test_silent_picture_export_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             silent = Path(tmp)/"silent.mp4"

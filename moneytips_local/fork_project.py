@@ -12,7 +12,7 @@ BRANCH = "moneytips/local"
 FILES = ("README.md", ".gitignore", "Start_Money_Tips.cmd", "Fork_Money_Tips.cmd",
          "setup_gpu.py", "studio.py", "voice.py", "review.py", "graphics.py",
          "gas_detour.json", "parking_pass.json", "research.json", "editor.py", "fork_project.py",
-         "test_workflow.py", "setup_pico.py", "pico_say.c")
+         "test_workflow.py", "setup_pico.py", "pico_say.c", "record_george.py")
 
 
 def run(*args, cwd=None):

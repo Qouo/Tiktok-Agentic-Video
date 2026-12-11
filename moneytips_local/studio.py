@@ -8,9 +8,10 @@ import subprocess
 import tempfile
 
 from graphics import subtitles
+from record_george import record, take_path
 from review import audit, captions, recognize
 from setup_gpu import ROOT, hash_file
-from voice import gpu_speech, windows_preview, pico_speech, join_audio
+from voice import george_recording, gpu_speech, windows_preview, join_audio
 
 
 def encoder():
@@ -23,22 +24,24 @@ def encoder():
         "-c:v", "libx264", "-threads", "4", "-preset", "veryfast", "-crf", "20"]
 
 
-def render(source, preview=False, pico=False):
-    if preview and pico:
+def render(source, preview=False, *, kokoro=False, recording=None):
+    if sum([preview, kokoro, recording is not None]) > 1:
         raise ValueError("Select one narration source.")
     source_hash = hash_file(source)
     episode = json.loads(source.read_text("utf-8-sig"))
     if not re.fullmatch("[a-z0-9_]{1,64}", episode["id"]):
         raise ValueError("Invalid episode ID.")
     scenes = episode["scenes"]
-    mode = "pico" if pico else ("windows_preview" if preview else "gpu")
+    mode = "windows_preview" if preview else ("gpu" if kokoro else "george")
     dest = ROOT / "out" / episode["id"] / mode
     dest.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest) as tmp_name:
         tmp = Path(tmp_name)
-        print("Generating local narration.", flush=True)
-        narrator = {"windows_preview": windows_preview, "pico": pico_speech, "gpu": gpu_speech}[mode]
-        info = narrator(scenes, tmp)
+        if mode == "george":
+            take = recording or record(episode)
+            info = george_recording(scenes, tmp, take)
+        else:
+            info = (windows_preview if preview else gpu_speech)(scenes, tmp)
         starts, duration = join_audio(scenes, tmp)
         print("Aligning captions with the local recording.", flush=True)
         transcript = recognize(tmp / "voice.wav")
@@ -88,15 +91,21 @@ def main():
     parser.add_argument("--episode", type=Path, default=ROOT / "gas_detour.json")
     voices = parser.add_mutually_exclusive_group()
     voices.add_argument("--windows-preview", action="store_true", help="Use the built in local voice for a preview.")
-    voices.add_argument("--pico", action="store_true", help="Use the installed local SVOX Pico voice on the CPU.")
+    voices.add_argument("--kokoro", action="store_true", help="Explicitly select the local Kokoro model.")
+    voices.add_argument("--recording", type=Path, help="Timing JSON and companion WAV for an ElevenLabs George take.")
     args = parser.parse_args()
     if args.action == "probe":
         with tempfile.TemporaryDirectory() as tmp:
-            narrator = pico_speech if args.pico else (windows_preview if args.windows_preview else gpu_speech)
-            print(json.dumps(narrator([{"speech": "Would you drive twelve extra miles for cheaper gas?"}],
-                                      Path(tmp)), indent=2))
+            if args.kokoro or args.windows_preview:
+                narrator = gpu_speech if args.kokoro else windows_preview
+                info = narrator([{"speech": "Would you drive twelve extra miles for cheaper gas?"}], Path(tmp))
+            else:
+                episode = json.loads(args.episode.read_text("utf-8-sig"))
+                take = args.recording or take_path(episode)
+                info = george_recording(episode["scenes"], Path(tmp), take)
+            print(json.dumps(info, indent=2))
     else:
-        render(args.episode, args.windows_preview, args.pico)
+        render(args.episode, args.windows_preview, kokoro=args.kokoro, recording=args.recording)
 
 
 if __name__ == "__main__":

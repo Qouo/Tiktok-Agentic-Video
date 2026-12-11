@@ -1,21 +1,16 @@
 # Money Tips on your PC
 
-The first goal for @moneytips182 is 10,000 followers. This Windows edition makes original vertical money explainers on the production PC. Rendering and narration use no metered APIs. Normal electricity and existing internet costs still apply.
+The production narrator for @moneytips182 is ElevenLabs George, voice ID JBFqnCBsd6RMkjVDRZzb. This is the voice from *Six days at the rental counter*. New takes use Multilingual v2. Rendering, captions and audio review run locally.
 
-## First run
+## Production
 
-Open **Start_Money_Tips.cmd**. Keep the window open for the initial downloads. It uses Python 3.10, FFmpeg and FFprobe. The installer creates an isolated Python environment, checks the Kokoro model files against the published release hashes, downloads the English Whisper model and measures the first local speech inference. Windows DirectML uses the graphics driver. The probe requires an observed GPU kernel event. A driver or runtime failure stops the GPU render and prints the error.
+Open **Start_Money_Tips.cmd** on the production PC, or use python studio.py render --episode parking_pass.json. Python 3.10, FFmpeg, FFprobe, faster-whisper and its cached English base model are required. For a fresh installation use python -m pip install faster-whisper==1.2.1 and download the Systran/faster-whisper-base.en model to the local Hugging Face cache.
 
-The pilot asks whether to make a special trip for cheaper gas. A successful export contains the MP4, its caption and an audio review report under `out/gas_detour/gpu`. Every export has its own content identifier. To render it again after setup, use the first command below. The second renders a different story from the included editorial queue.
+The renderer reuses an existing take for the same script and voice. For a new take, set ELEVENLABS_API_KEY in the process environment. Recording checks your existing subscription, included balance and overage setting before submitting the script once. The workflow requires commercial voice rights and zero additional charges. It stops if those conditions cannot be established. It does not change your plan. A reviewed export appears under out/<episode>/george.
 
-~~~powershell
-.\.venv\Scripts\python.exe studio.py render
-.\.venv\Scripts\python.exe studio.py render --episode parking_pass.json
-~~~
+To reuse an existing studio recording, pass --recording path/to/narration.json with its companion WAV in the same directory. The importer verifies the George voice ID, every script line and the total recorded duration before rendering. An interrupted request leaves a lock in out/<episode>/takes. Check ElevenLabs history and recover an existing recording before clearing a stale lock.
 
-The explicit `--windows-preview` option creates a private engineering preview with the built in desktop voice. Preview files are marked in the filename, output directory and report. The GPU render uses Kokoro's George voice at 1.10 speed.
-
-For a smaller offline voice, use SVOX Pico in British English. On a fresh PC, run `python setup_pico.py` once from an x64 Visual Studio Native Tools Command Prompt with Git installed. This compiles the pinned Apache licensed engine into the project and installs its two English voice files. An existing source checkout can be supplied with `--source-dir`. With the same FFmpeg and local Whisper installation, render with `python studio.py render --pico --episode parking_pass.json`. This mode runs narration on the CPU and writes reviewed videos to `out/<episode>/pico`.
+For an explicitly local comparison, run python setup_gpu.py and then python studio.py render --kokoro. Kokoro's George is a separate voice. The --windows-preview mode also remains available for private checks.
 
 FFmpeg tests NVIDIA hardware video encoding at full resolution. It uses NVENC when the test succeeds and the software H.264 encoder on machines without that capability. The audio report records the video encoder and speech engine separately.
 
@@ -37,7 +32,7 @@ For another story, copy the parking brief. Give it a unique ID, write the checke
 
 The editor aligns the captions to the recorded speech. After encoding, the reviewer transcribes the final MP4 with local Whisper, checks each scene against the script, verifies required phrases when supplied, measures each stereo channel and checks the start and end of speech. Each passing review includes the MP4 hash. Listen to the opening, the numeric reveal and the follow request before publishing. Automatic speech recognition cannot judge whether a voice sounds natural.
 
-Use the verified GPU MP4 and its caption with @moneytips182 in TikTok Studio or the connected Metricool planner. Enable the AI content label. Check playback after upload. Rendering creates a private local bundle. A public post exists only after the platform returns a post ID.
+Use the reviewed George MP4 and its caption with @moneytips182 in TikTok Studio or the connected Metricool planner. Enable the AI content label. Check playback after upload. Rendering creates a private local bundle. A public post exists only after the platform returns a post ID.
 
 For the first growth test, compare the gas detour and parking pass questions. Record views, new followers attributed to the post when available, completion and average watch time after 24 and 72 hours. Calculate followers per 1,000 views only when both inputs are available. Low counts are directional. Use what viewers watch and follow to decide the next topic.
 

@@ -1,6 +1,7 @@
 """Local speech engines. The Windows voice is explicitly selected for previews."""
 import array
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -8,6 +9,43 @@ import sys
 import wave
 
 from setup_gpu import MODELS, ROOT
+
+GEORGE_ID = "JBFqnCBsd6RMkjVDRZzb"
+
+
+def george_recording(scenes, tmp, timing_file):
+    """Import a timestamped ElevenLabs take in the studio's existing narration format."""
+    if not timing_file.is_file():
+        raise FileNotFoundError(f"An ElevenLabs George recording is required. Missing {timing_file}")
+    timing = json.loads(timing_file.read_text("utf-8-sig"))
+    source = timing.get("source", {})
+    if source.get("voice_id") != GEORGE_ID:
+        raise ValueError("This recording does not identify the Tess rental counter voice.")
+    if source.get("lines") != [s["speech"] for s in scenes]:
+        raise ValueError("This George recording belongs to a different script.")
+    durations = timing.get("scene_durations", [])
+    if len(durations) != len(scenes) or not all(math.isfinite(x) and x > 0 for x in durations):
+        raise ValueError("Invalid scene durations in the George recording.")
+    with wave.open(str(timing_file.with_suffix(".wav")), "rb") as audio:
+        rate = audio.getframerate()
+        frames = audio.getnframes()
+        if audio.getnchannels() != 1 or audio.getsampwidth() != 2 or abs(sum(durations)*rate-frames) > rate*.05:
+            raise ValueError("The WAV format or duration does not match its timing file.")
+        elapsed = 0.0
+        for i, seconds in enumerate(durations):
+            elapsed += seconds
+            end = frames if i == len(scenes)-1 else round(elapsed*rate)
+            size = end - audio.tell()
+            if size <= 0:
+                raise ValueError("Empty George recording scene.")
+            samples = audio.readframes(size)
+            if len(samples) != size*2:
+                raise ValueError("Truncated George recording.")
+            with wave.open(str(tmp / f"{i}.wav"), "wb") as out:
+                out.setparams((1, 2, rate, 0, "NONE", "NONE"))
+                out.writeframes(samples)
+    return {"engine": "ElevenLabs", "voice": "George", "voice_id": GEORGE_ID,
+            "model": source.get("model"), "provider": "recorded audio"}
 
 
 def pico_speech(scenes, tmp):
